@@ -1,5 +1,5 @@
 import { env as validEnv } from "../../../env.js";
-import type { LetterMapping } from "../dtos/logic.dto.js";
+import type { LetterMapping, ValidatedLetterMapping } from "../dtos/logic.dto.js";
 
 // --- Expiration dates for monoalphabetic sessions ---
 export function createExpirationDate(): Date {
@@ -78,4 +78,19 @@ export function findCorrectLetterFromMapping(
   }
 
   throw new Error(`No mapping found for requested letter '${requestedLetter}'`);
+}
+
+// --- Functionality for validating a given letter mapping (can also not contain the full alphabet) against the correct letter mapping ---
+export function validateLetterMapping(
+  letterMappingUnderReview: LetterMapping,
+  correctLetterMapping: LetterMapping,
+): ValidatedLetterMapping {
+  const validatedMapping: ValidatedLetterMapping = {};
+
+  // Non-null assertion because it will have been validated before this function is called.
+  for (const letter in letterMappingUnderReview)
+    validatedMapping[letter] =
+      letterMappingUnderReview[letter]!.toUpperCase() === correctLetterMapping[letter];
+
+  return validatedMapping;
 }
