@@ -5,6 +5,7 @@ import { HintRequest, type HintResponse } from "../dtos/request-hint.dto.js";
 import { NewTextRequest, type NewTextResponse } from "../dtos/request-new-text.dto.js";
 import { RevealTextRequest, type RevealTextResponse } from "../dtos/reveal-text.dto.js";
 import { UpdateTextRequest, type UpdateTextResponse } from "../dtos/update-text.dto.js";
+import { ValidationRequest, type ValidationResponse } from "../dtos/validate-solution.dto.js";
 import type { MonoalphabeticService } from "../services/monoalphabetic.service.js";
 
 export class MonoalphabeticController {
@@ -50,7 +51,24 @@ export class MonoalphabeticController {
     req: Request,
     res: Response,
     next: NextFunction,
-  ): Promise<void> => {};
+  ): Promise<void> => {
+    try {
+      const validData: ValidationRequest = ValidationRequest.assert(req.body);
+      const validationResult: ValidationResponse = await this.monoalphabeticService.validateMapping(
+        validData.sessionData.sessionId,
+        validData.letterMapping,
+      );
+      res.json(validationResult);
+    } catch (error) {
+      if (error instanceof arkType.errors) {
+        throw new ValidationError(
+          "Invalid request data when validating letter mapping.",
+          "content",
+        );
+      }
+      next(error);
+    }
+  };
 
   public updateDifficulty = async (
     req: Request,
