@@ -9,6 +9,7 @@ import {
   createExpirationDate,
   createNewEncryptedText,
   findCorrectLetterFromMapping,
+  validateLetterMapping,
 } from "./monoalphabetic.logic.js";
 
 export type StartNewSessionResponse = {
@@ -65,7 +66,17 @@ export class MonoalphabeticService {
   public async validateMapping(
     sessionId: string,
     userMapping: LetterMapping,
-  ): Promise<ValidatedLetterMapping> {}
+  ): Promise<ValidatedLetterMapping> {
+    const currentSession: GetSessionResponse =
+      await this.monoalphabeticRepository.getSessionById(sessionId);
+    const correctMapping: LetterMapping = currentSession.encryptionMapping;
+    const validatedMapping: ValidatedLetterMapping = validateLetterMapping(userMapping, correctMapping);
+    this.monoalphabeticRepository.updateSession(
+      sessionId,
+      createExpirationDate(),
+    );
+    return validatedMapping;
+  }
 
   public async updateTextWithDifficultyOptions(
     sessionId: string,
