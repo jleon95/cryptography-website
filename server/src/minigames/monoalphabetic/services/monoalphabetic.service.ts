@@ -13,8 +13,11 @@ import {
 } from "./monoalphabetic.logic.js";
 
 export type StartNewSessionResponse = {
-  newText: string;
-  newSessionId: string;
+  encryptedText: string;
+  sessionData:{
+    sessionId: string;
+    expirationDate: Date;
+  }
 };
 
 export class MonoalphabeticService {
@@ -35,13 +38,14 @@ export class MonoalphabeticService {
     const newText = await this.monoalphabeticRepository.getTextByOffset(randomTextIndex);
     const encryptedTextInfo = createNewEncryptedText(newText, keepSpaces, keepPunctuation);
     const newSessionId = crypto.randomUUID();
+    const expirationDate = createExpirationDate();
     await this.monoalphabeticRepository.createSession(
       newSessionId,
-      createExpirationDate(),
+      expirationDate,
       randomTextIndex,
       encryptedTextInfo.letterMapping,
     );
-    return { newText: encryptedTextInfo.encryptedText, newSessionId };
+    return { encryptedText: encryptedTextInfo.encryptedText, sessionData: { sessionId: newSessionId, expirationDate: expirationDate } };
   }
 
   public async generateHint(sessionId: string, requestedLetter: string): Promise<string> {
