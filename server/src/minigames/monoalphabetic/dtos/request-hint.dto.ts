@@ -12,7 +12,7 @@ export type HintRequest = typeof HintRequest.infer;
 
 export const HintResponse = arkType({
   correctLetter: "string.alpha == 1",
-  "sessionData?": {
+  sessionData: {
     expirationDate: "Date",
   },
 });
