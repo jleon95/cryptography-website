@@ -15,7 +15,7 @@ export type UpdateTextRequest = typeof UpdateTextRequest.infer;
 
 export const UpdateTextResponse = arkType({
   encryptedText: "string.alpha > 0",
-  "sessionData?": {
+  sessionData: {
     expirationDate: "Date",
   },
 });
