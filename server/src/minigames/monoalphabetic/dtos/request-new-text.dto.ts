@@ -5,9 +5,6 @@ export const NewTextRequest = arkType({
     keepSpaces: "boolean",
     keepPunctuation: "boolean",
   },
-  "sessionData?": {
-    sessionId: "string.uuid",
-  },
 });
 
 export type NewTextRequest = typeof NewTextRequest.infer;

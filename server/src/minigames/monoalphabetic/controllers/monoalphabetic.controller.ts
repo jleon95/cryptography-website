@@ -18,7 +18,6 @@ export class MonoalphabeticController {
       const newSession: NewTextResponse = await this.monoalphabeticService.startNewSession(
         validData.difficultyOptions.keepSpaces,
         validData.difficultyOptions.keepPunctuation,
-        validData.sessionData?.sessionId,
       );
       res.json(newSession);
     } catch (error) {
