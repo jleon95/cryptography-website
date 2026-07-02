@@ -13,7 +13,7 @@ export type ValidationRequest = typeof ValidationRequest.infer;
 
 export const ValidationResponse = arkType({
   validatedLetterMapping: ValidatedLetterMapping,
-  "sessionData?": {
+  sessionData: {
     expirationDate: "Date",
   },
 });
