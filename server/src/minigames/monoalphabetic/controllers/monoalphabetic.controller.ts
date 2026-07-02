@@ -1,14 +1,31 @@
+import { type as arkType } from "arktype";
 import type { NextFunction, Request, Response } from "express";
+import { ValidationError } from "../../../core/errors/errors.js";
+import { NewTextRequest, type NewTextResponse } from "../dtos/request-new-text.dto.js";
 import type { MonoalphabeticService } from "../services/monoalphabetic.service.js";
 
 export class MonoalphabeticController {
   constructor(private monoalphabeticService: MonoalphabeticService) {}
 
-  public createSession = async (
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ): Promise<void> => {};
+  public createSession = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const validData: NewTextRequest = NewTextRequest.assert(req.body);
+      const newSession: NewTextResponse = await this.monoalphabeticService.startNewSession(
+        validData.difficultyOptions.keepSpaces,
+        validData.difficultyOptions.keepPunctuation,
+        validData.sessionData?.sessionId,
+      );
+      res.json(newSession);
+    } catch (error) {
+      if (error instanceof arkType.errors) {
+        throw new ValidationError(
+          "Invalid request data when creating new monoalphabetic session.",
+          "content",
+        );
+      }
+      next(error);
+    }
+  };
 
   public requestHint = async (req: Request, res: Response, next: NextFunction): Promise<void> => {};
 
