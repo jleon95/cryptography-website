@@ -20,6 +20,13 @@ export type StartNewSessionResponse = {
   }
 };
 
+export type GenerateHintResponse = {
+  correctLetter: string;
+  sessionData: {
+    expirationDate: Date;
+  }
+};
+
 export class MonoalphabeticService {
   constructor(private monoalphabeticRepository: IMonoalphabeticRepository) {}
 
@@ -48,7 +55,7 @@ export class MonoalphabeticService {
     return { encryptedText: encryptedTextInfo.encryptedText, sessionData: { sessionId: newSessionId, expirationDate: expirationDate } };
   }
 
-  public async generateHint(sessionId: string, requestedLetter: string): Promise<string> {
+  public async generateHint(sessionId: string, requestedLetter: string): Promise<GenerateHintResponse> {
     const currentSession: GetSessionResponse =
       await this.monoalphabeticRepository.getSessionById(sessionId);
 
@@ -64,7 +71,12 @@ export class MonoalphabeticService {
       requestedLetter,
       currentSession.encryptionMapping,
     );
-    return correctLetter;
+    const expirationDate = createExpirationDate();
+    this.monoalphabeticRepository.updateSession(
+      sessionId,
+      expirationDate,
+    );
+    return { correctLetter, sessionData: { expirationDate: expirationDate } };
   }
 
   public async validateMapping(
