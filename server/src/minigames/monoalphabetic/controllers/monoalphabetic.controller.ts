@@ -4,6 +4,7 @@ import { ValidationError } from "../../../core/errors/errors.js";
 import { HintRequest, type HintResponse } from "../dtos/request-hint.dto.js";
 import { NewTextRequest, type NewTextResponse } from "../dtos/request-new-text.dto.js";
 import { RevealTextRequest, type RevealTextResponse } from "../dtos/reveal-text.dto.js";
+import { UpdateTextRequest, type UpdateTextResponse } from "../dtos/update-text.dto.js";
 import type { MonoalphabeticService } from "../services/monoalphabetic.service.js";
 
 export class MonoalphabeticController {
@@ -55,7 +56,26 @@ export class MonoalphabeticController {
     req: Request,
     res: Response,
     next: NextFunction,
-  ): Promise<void> => {};
+  ): Promise<void> => {
+    try {
+      const validData: UpdateTextRequest = UpdateTextRequest.assert(req.body);
+      const updatedTextInfo: UpdateTextResponse =
+        await this.monoalphabeticService.updateTextWithDifficultyOptions(
+          validData.sessionData.sessionId,
+          validData.difficultyOptions.keepSpaces,
+          validData.difficultyOptions.keepPunctuation,
+        );
+      res.json(updatedTextInfo);
+    } catch (error) {
+      if (error instanceof arkType.errors) {
+        throw new ValidationError(
+          "Invalid request data when updating text difficulty options.",
+          "content",
+        );
+      }
+      next(error);
+    }
+  };
 
   public revealText = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
