@@ -2,6 +2,7 @@ import { type as arkType } from "arktype";
 import type { NextFunction, Request, Response } from "express";
 import { ValidationError } from "../../../core/errors/errors.js";
 import { NewTextRequest, type NewTextResponse } from "../dtos/request-new-text.dto.js";
+import { RevealTextRequest, type RevealTextResponse } from "../dtos/reveal-text.dto.js";
 import type { MonoalphabeticService } from "../services/monoalphabetic.service.js";
 
 export class MonoalphabeticController {
@@ -41,5 +42,21 @@ export class MonoalphabeticController {
     next: NextFunction,
   ): Promise<void> => {};
 
-  public revealText = async (req: Request, res: Response, next: NextFunction): Promise<void> => {};
+  public revealText = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const validData: RevealTextRequest = RevealTextRequest.assert(req.body);
+      const originalText = await this.monoalphabeticService.revealText(
+        validData.sessionData.sessionId,
+      );
+      res.json({ originalText } as RevealTextResponse);
+    } catch (error) {
+      if (error instanceof arkType.errors) {
+        throw new ValidationError(
+          "Invalid request data when revealing monoalphabetic text.",
+          "content",
+        );
+      }
+      next(error);
+    }
+  };
 }
