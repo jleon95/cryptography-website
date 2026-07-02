@@ -34,6 +34,13 @@ export type UpdateTextWithDifficultyOptionsResponse = {
   }
 };
 
+export type ValidateMappingResponse = {
+  validatedLetterMapping: ValidatedLetterMapping;
+  sessionData: {
+    expirationDate: Date;
+  }
+};
+
 export class MonoalphabeticService {
   constructor(private monoalphabeticRepository: IMonoalphabeticRepository) {}
 
@@ -89,16 +96,17 @@ export class MonoalphabeticService {
   public async validateMapping(
     sessionId: string,
     userMapping: LetterMapping,
-  ): Promise<ValidatedLetterMapping> {
+  ): Promise<ValidateMappingResponse> {
     const currentSession: GetSessionResponse =
       await this.monoalphabeticRepository.getSessionById(sessionId);
     const correctMapping: LetterMapping = currentSession.encryptionMapping;
     const validatedMapping: ValidatedLetterMapping = validateLetterMapping(userMapping, correctMapping);
+    const expirationDate = createExpirationDate();
     this.monoalphabeticRepository.updateSession(
       sessionId,
-      createExpirationDate(),
+      expirationDate,
     );
-    return validatedMapping;
+    return { validatedLetterMapping: validatedMapping, sessionData: { expirationDate: expirationDate } };
   }
 
   public async updateTextWithDifficultyOptions(
