@@ -1,5 +1,6 @@
-import { type as arkType } from "arktype";
+import { type as arkType, TraversalError } from "arktype";
 import type { NextFunction, Request, Response } from "express";
+import logger from "../../../../logger.js";
 import { ValidationError } from "../../../core/errors/errors.js";
 import { HintRequest, type HintResponse } from "../dtos/request-hint.dto.js";
 import { NewTextRequest, type NewTextResponse } from "../dtos/request-new-text.dto.js";
@@ -21,11 +22,12 @@ export class MonoalphabeticController {
       );
       res.json(newSession);
     } catch (error) {
-      if (error instanceof arkType.errors) {
-        throw new ValidationError(
+      if (error instanceof TraversalError) {
+        logger.error("Invalid request data when creating new monoalphabetic session:", error.name, error.message);
+        next(new ValidationError(
           "Invalid request data when creating new monoalphabetic session.",
           "content",
-        );
+        ));
       }
       next(error);
     }
@@ -40,8 +42,8 @@ export class MonoalphabeticController {
       );
       res.json(hintInfo);
     } catch (error) {
-      if (error instanceof arkType.errors) {
-        throw new ValidationError("Invalid request data when requesting hint.", "content");
+      if (error instanceof TraversalError) {
+        next(new ValidationError("Invalid request data when requesting hint.", "content"));
       }
       next(error);
     }
@@ -60,11 +62,11 @@ export class MonoalphabeticController {
       );
       res.json(validationResult);
     } catch (error) {
-      if (error instanceof arkType.errors) {
-        throw new ValidationError(
+      if (error instanceof TraversalError) {
+        next(new ValidationError(
           "Invalid request data when validating letter mapping.",
           "content",
-        );
+        ));
       }
       next(error);
     }
@@ -85,11 +87,11 @@ export class MonoalphabeticController {
         );
       res.json(updatedTextInfo);
     } catch (error) {
-      if (error instanceof arkType.errors) {
-        throw new ValidationError(
+      if (error instanceof TraversalError) {
+        next(new ValidationError(
           "Invalid request data when updating text difficulty options.",
           "content",
-        );
+        ));
       }
       next(error);
     }
@@ -103,11 +105,11 @@ export class MonoalphabeticController {
       );
       res.json({ originalText } as RevealTextResponse);
     } catch (error) {
-      if (error instanceof arkType.errors) {
-        throw new ValidationError(
+      if (error instanceof TraversalError) {
+        next(new ValidationError(
           "Invalid request data when revealing monoalphabetic text.",
           "content",
-        );
+        ));
       }
       next(error);
     }
