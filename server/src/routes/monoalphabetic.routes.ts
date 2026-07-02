@@ -1,4 +1,3 @@
-// src/routes/monoalphabetic.routes.ts
 import { Router } from "express";
 import { MonoalphabeticController } from "../minigames/monoalphabetic/controllers/monoalphabetic.controller.js";
 import { MonoalphabeticRepository } from "../minigames/monoalphabetic/repositories/monoalphabetic.repository.js";
