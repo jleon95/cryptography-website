@@ -27,6 +27,13 @@ export type GenerateHintResponse = {
   }
 };
 
+export type UpdateTextWithDifficultyOptionsResponse = {
+  encryptedText: string;
+  sessionData: {
+    expirationDate: Date;
+  }
+};
+
 export class MonoalphabeticService {
   constructor(private monoalphabeticRepository: IMonoalphabeticRepository) {}
 
@@ -98,7 +105,7 @@ export class MonoalphabeticService {
     sessionId: string,
     keepSpaces: boolean,
     keepPunctuation: boolean,
-  ): Promise<string> {
+  ): Promise<UpdateTextWithDifficultyOptionsResponse> {
     const currentSession: GetSessionResponse =
       await this.monoalphabeticRepository.getSessionById(sessionId);
     const originalText: string = await this.monoalphabeticRepository.getTextById(
@@ -109,11 +116,12 @@ export class MonoalphabeticService {
       keepSpaces,
       keepPunctuation,
     );
+    const expirationDate = createExpirationDate();
     this.monoalphabeticRepository.updateSession(
       sessionId,
-      createExpirationDate(),
+      expirationDate,
     );
-    return newEncryptedTextInfo.encryptedText;
+    return { encryptedText: newEncryptedTextInfo.encryptedText, sessionData: { expirationDate } };
   }
 
   public async revealText(sessionId: string): Promise<string> {
