@@ -5,7 +5,7 @@ export const NewTextRequest = arkType({
     keepSpaces: "boolean",
     keepPunctuation: "boolean",
   },
-  sessionData: {
+  "sessionData?": {
     sessionId: "string.uuid",
   },
 });
@@ -15,7 +15,7 @@ export type NewTextRequest = typeof NewTextRequest.infer;
 
 export const NewTextResponse = arkType({ 
   encryptedText: "string.alpha > 0",
-  "sessionData?": {
+  sessionData: {
     sessionId: "string.uuid",
     expirationDate: "Date",
   },
