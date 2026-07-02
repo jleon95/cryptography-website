@@ -1,6 +1,7 @@
 import { type as arkType } from "arktype";
 import type { NextFunction, Request, Response } from "express";
 import { ValidationError } from "../../../core/errors/errors.js";
+import { HintRequest, type HintResponse } from "../dtos/request-hint.dto.js";
 import { NewTextRequest, type NewTextResponse } from "../dtos/request-new-text.dto.js";
 import { RevealTextRequest, type RevealTextResponse } from "../dtos/reveal-text.dto.js";
 import type { MonoalphabeticService } from "../services/monoalphabetic.service.js";
@@ -28,7 +29,21 @@ export class MonoalphabeticController {
     }
   };
 
-  public requestHint = async (req: Request, res: Response, next: NextFunction): Promise<void> => {};
+  public requestHint = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const validData: HintRequest = HintRequest.assert(req.body);
+      const hintInfo: HintResponse = await this.monoalphabeticService.generateHint(
+        validData.sessionData.sessionId,
+        validData.requestedLetter,
+      );
+      res.json(hintInfo);
+    } catch (error) {
+      if (error instanceof arkType.errors) {
+        throw new ValidationError("Invalid request data when requesting hint.", "content");
+      }
+      next(error);
+    }
+  };
 
   public validateMapping = async (
     req: Request,
