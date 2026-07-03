@@ -19,18 +19,21 @@ export class MonoalphabeticController {
       const newSession: NewTextResponse = await this.monoalphabeticService.startNewSession(
         validData.difficultyOptions.keepSpaces,
         validData.difficultyOptions.keepPunctuation,
+        logger,
       );
       res.json(newSession);
       logger.info("Controller: Successfully created new monoalphabetic session.");
     } catch (error) {
       if (error instanceof TraversalError) {
         logger.error("Controller: Invalid request data when creating new monoalphabetic session.");
-        next(new ValidationError(
-          "Invalid request data when creating new monoalphabetic session.",
-          "content",
-        ));
+        next(
+          new ValidationError(
+            "Invalid request data when creating new monoalphabetic session.",
+            "content",
+          ),
+        );
       }
-      logger.error("Controller: Unexpected error when creating new monoalphabetic session.")
+      logger.error("Controller: Unexpected error when creating new monoalphabetic session.");
       next(error);
     }
   };
@@ -43,15 +46,23 @@ export class MonoalphabeticController {
       const hintInfo: HintResponse = await this.monoalphabeticService.generateHint(
         validData.sessionData.sessionId,
         validData.requestedLetter,
+        logger,
       );
       res.json(hintInfo);
       logger.info("Controller: Successfully generated hint in monoalphabetic session.");
     } catch (error) {
       if (error instanceof TraversalError) {
-        logger.error("Controller: Invalid request data when requesting hint in monoalphabetic session.");
-        next(new ValidationError("Controller: Invalid request data when requesting hint in monoalphabetic session.", "content"));
+        logger.error(
+          "Controller: Invalid request data when requesting hint in monoalphabetic session.",
+        );
+        next(
+          new ValidationError(
+            "Controller: Invalid request data when requesting hint in monoalphabetic session.",
+            "content",
+          ),
+        );
       }
-      logger.error("Controller: Unexpected error when requesting hint in monoalphabetic session.")
+      logger.error("Controller: Unexpected error when requesting hint in monoalphabetic session.");
       next(error);
     }
   };
@@ -68,18 +79,18 @@ export class MonoalphabeticController {
       const validationResult: ValidationResponse = await this.monoalphabeticService.validateMapping(
         validData.sessionData.sessionId,
         validData.letterMapping,
+        logger,
       );
       res.json(validationResult);
       logger.info("Controller: Successfully validated monoalphabetic mapping.");
     } catch (error) {
       if (error instanceof TraversalError) {
-        logger.error("Controller: Invalid request data when validating letter mapping.")
-        next(new ValidationError(
-          "Invalid request data when validating letter mapping.",
-          "content",
-        ));
+        logger.error("Controller: Invalid request data when validating letter mapping.");
+        next(
+          new ValidationError("Invalid request data when validating letter mapping.", "content"),
+        );
       }
-      logger.error("Controller: Unexpected error when validating letter mapping.")
+      logger.error("Controller: Unexpected error when validating letter mapping.");
       next(error);
     }
   };
@@ -98,18 +109,25 @@ export class MonoalphabeticController {
           validData.sessionData.sessionId,
           validData.difficultyOptions.keepSpaces,
           validData.difficultyOptions.keepPunctuation,
+          logger,
         );
       res.json(updatedTextInfo);
       logger.info("Controller: Successfully updated monoalphabetic text difficulty settings.");
     } catch (error) {
       if (error instanceof TraversalError) {
-        logger.error("Controller: Invalid request data when updating monoalphabetic text difficulty settings.")
-        next(new ValidationError(
-          "Invalid request data when updating text difficulty options.",
-          "content",
-        ));
+        logger.error(
+          "Controller: Invalid request data when updating monoalphabetic text difficulty settings.",
+        );
+        next(
+          new ValidationError(
+            "Invalid request data when updating text difficulty options.",
+            "content",
+          ),
+        );
       }
-      logger.error("Controller: Unexpected error when updating monoalphabetic text difficulty settings.")
+      logger.error(
+        "Controller: Unexpected error when updating monoalphabetic text difficulty settings.",
+      );
       next(error);
     }
   };
@@ -121,18 +139,21 @@ export class MonoalphabeticController {
       const validData: RevealTextRequest = RevealTextRequest.assert(req.body);
       const originalText = await this.monoalphabeticService.revealText(
         validData.sessionData.sessionId,
+        logger,
       );
       res.json({ originalText } as RevealTextResponse);
       logger.info("Controller: Successfully revealed monoalphabetic text.");
     } catch (error) {
       if (error instanceof TraversalError) {
-        logger.error("Controller: Invalid request data when revealing monoalphabetic text.")
-        next(new ValidationError(
-          "Invalid request data when revealing monoalphabetic text.",
-          "content",
-        ));
+        logger.error("Controller: Invalid request data when revealing monoalphabetic text.");
+        next(
+          new ValidationError(
+            "Invalid request data when revealing monoalphabetic text.",
+            "content",
+          ),
+        );
       }
-      logger.error("Controller: Unexpected error when revealing monoalphabetic text.")
+      logger.error("Controller: Unexpected error when revealing monoalphabetic text.");
       next(error);
     }
   };
