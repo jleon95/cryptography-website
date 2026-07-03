@@ -1,6 +1,6 @@
 import { MonoalphabeticNoHintsLeftError } from "../../../core/errors/errors.js";
 import { env as validEnv } from "../../../env.js";
-import type { LetterMapping, ValidatedLetterMapping } from "../dtos/logic.dto.js";
+import type { FullLetterMapping, PartialLetterMapping, ValidatedLetterMapping } from "../dtos/logic.dto.js";
 import type {
   GetSessionResponse,
   IMonoalphabeticRepository,
@@ -110,7 +110,7 @@ export class MonoalphabeticService {
 
   public async validateMapping(
     sessionId: string,
-    userMapping: LetterMapping,
+    userMapping: PartialLetterMapping,
     logger,
   ): Promise<ValidateMappingResponse> {
     logger.info(`Service: Validating letter mapping for monoalphabetic session ${sessionId}.`, {
@@ -118,7 +118,7 @@ export class MonoalphabeticService {
     });
     const currentSession: GetSessionResponse =
       await this.monoalphabeticRepository.getSessionById(sessionId, logger);
-    const correctMapping: LetterMapping = currentSession.encryptionMapping;
+    const correctMapping: FullLetterMapping = currentSession.encryptionMapping;
     const validatedMapping: ValidatedLetterMapping = validateLetterMapping(
       userMapping,
       correctMapping,

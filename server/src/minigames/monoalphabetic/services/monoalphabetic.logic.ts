@@ -1,5 +1,5 @@
 import { env as validEnv } from "../../../env.js";
-import type { LetterMapping, ValidatedLetterMapping } from "../dtos/logic.dto.js";
+import type { FullLetterMapping, PartialLetterMapping, ValidatedLetterMapping } from "../dtos/logic.dto.js";
 
 // --- Expiration dates for monoalphabetic sessions ---
 export function createExpirationDate(): Date {
@@ -11,7 +11,7 @@ export function createNewEncryptedText(
   newText: string,
   keepSpaces: boolean = false,
   keepPunctuation: boolean = false,
-): { encryptedText: string; letterMapping: LetterMapping } {
+): { encryptedText: string; letterMapping: FullLetterMapping } {
   newText = newText
     .normalize("NFD")
     .replace(/[\u0301|\u0308]/gu, "")
@@ -22,10 +22,10 @@ export function createNewEncryptedText(
   return encryptText(newText);
 }
 
-function encryptText(text: string): { encryptedText: string; letterMapping: LetterMapping } {
+function encryptText(text: string): { encryptedText: string; letterMapping: FullLetterMapping } {
   const letters = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("");
   const shuffledLetters = shuffleLetters(letters);
-  const mapping: LetterMapping = {};
+  const mapping: FullLetterMapping = {};
 
   for (let i = 0; i < letters.length; i++) {
     const letter = letters[i];
@@ -69,7 +69,7 @@ function shuffleLetters(array: Array<string>): Array<string> {
 // --- Functionality for generating hints based on a given letter mapping ---
 export function findCorrectLetterFromMapping(
   requestedLetter: string,
-  letterMapping: LetterMapping,
+  letterMapping: FullLetterMapping,
 ): string {
   for (const letter in letterMapping) {
     if (letterMapping[letter] === requestedLetter) {
@@ -82,8 +82,8 @@ export function findCorrectLetterFromMapping(
 
 // --- Functionality for validating a given letter mapping (can also not contain the full alphabet) against the correct letter mapping ---
 export function validateLetterMapping(
-  letterMappingUnderReview: LetterMapping,
-  correctLetterMapping: LetterMapping,
+  letterMappingUnderReview: PartialLetterMapping,
+  correctLetterMapping: FullLetterMapping,
 ): ValidatedLetterMapping {
   const validatedMapping: ValidatedLetterMapping = {};
 

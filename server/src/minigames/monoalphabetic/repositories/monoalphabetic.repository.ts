@@ -1,7 +1,7 @@
 import { Prisma, type PrismaClient } from "@prisma/client";
 import { AppError, ConflictError, NotFoundError } from "../../../core/errors/errors.js";
 import { env as validEnv } from "../../../env.js";
-import type { LetterMapping } from "../dtos/logic.dto.js";
+import type { FullLetterMapping } from "../dtos/logic.dto.js";
 import type {
   GetSessionResponse,
   IMonoalphabeticRepository,
@@ -82,7 +82,7 @@ export class MonoalphabeticRepository implements IMonoalphabeticRepository {
     sessionId: string,
     expirationDate: Date,
     originalTextId: number,
-    encryptionMapping: LetterMapping,
+    encryptionMapping: FullLetterMapping,
     logger,
     tx = this.prisma,
   ): Promise<void> {

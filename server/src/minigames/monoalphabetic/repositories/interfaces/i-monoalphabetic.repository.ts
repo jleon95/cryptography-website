@@ -1,8 +1,8 @@
 import type { PrismaClient } from "@prisma/client";
-import type { LetterMapping } from "../../dtos/logic.dto.js";
+import type { FullLetterMapping } from "../../dtos/logic.dto.js";
 
 export type GetSessionResponse = {
-  encryptionMapping: LetterMapping;
+  encryptionMapping: FullLetterMapping;
   expirationDate: Date;
   hintsUsed: number;
   originalTextId: number;
@@ -19,7 +19,7 @@ export interface IMonoalphabeticRepository {
     sessionId: string,
     expirationDate: Date,
     originalTextId: number,
-    encryptionMapping: LetterMapping,
+    encryptionMapping: FullLetterMapping,
     logger,
     tx?: PrismaClient,
   ): Promise<void>;
