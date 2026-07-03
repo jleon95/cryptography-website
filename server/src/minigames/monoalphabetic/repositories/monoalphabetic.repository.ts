@@ -223,4 +223,28 @@ export class MonoalphabeticRepository implements IMonoalphabeticRepository {
       throw new AppError("Failed to delete monoalphabetic session.", 500, false);
     }
   }
+
+  public async deleteSessionsOlderThan(expirationDate: Date, logger: BaseLogger, tx = this.prisma): Promise<void> {
+    logger.info(`Repository: Deleting monoalphabetic sessions older than ${expirationDate}.`, {
+      expirationDate,
+    });
+    try {
+      const { count } = await tx.monoalphabeticSession.deleteMany({
+        where: {
+          expirationDate: {
+            lt: expirationDate,
+          },
+        },
+      });
+      logger.info(`Repository: Deleted ${count} monoalphabetic sessions older than ${expirationDate}.`, {
+        count,
+        expirationDate,
+      });
+    } catch (_error) {
+      logger.error(`Repository: Failed to delete monoalphabetic sessions older than ${expirationDate}.`, {
+        expirationDate,
+      });
+      throw new AppError("Failed to delete monoalphabetic sessions.", 500, false);
+    }
+  }
 }

@@ -49,4 +49,6 @@ export interface IMonoalphabeticRepository {
   ): Promise<void>;
 
   deleteSession(sessionId: string, logger: BaseLogger, tx?: PrismaClient): Promise<void>;
+
+  deleteSessionsOlderThan(expirationDate: Date, logger: BaseLogger, tx?: PrismaClient): Promise<void>;
 }
