@@ -2,6 +2,7 @@ import { Prisma, type PrismaClient } from "@prisma/client";
 import type { BaseLogger } from "pino";
 import { AppError, ConflictError, NotFoundError } from "../../../core/errors/errors.js";
 import { env as validEnv } from "../../../env.js";
+import type { PrismaTx } from "../../../prisma/prisma-tx.js";
 import type { FullLetterMapping } from "../dtos/logic.dto.js";
 import type {
   GetSessionResponse,
@@ -12,11 +13,11 @@ import type {
 export class MonoalphabeticRepository implements IMonoalphabeticRepository {
   constructor(private prisma: PrismaClient) {}
 
-  public async getNumberOfTextsInDatabase(logger: BaseLogger, tx = this.prisma): Promise<number> {
-    logger.info("Repository: Fetching number of texts in database.");
+  public async getNumberOfTextsInDatabase(logger: BaseLogger, tx?: PrismaTx): Promise<number> {
+    const client = tx || this.prisma;
     try {
-      const count = await tx.originalText.count();
-      logger.debug(`Repository: Fetched number of texts (${count}) from database.`);
+      const count = await client.originalText.count();
+      logger.info(`Repository: Fetched number of texts (${count}) from database.`);
       return count;
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
@@ -30,14 +31,15 @@ export class MonoalphabeticRepository implements IMonoalphabeticRepository {
   public async getTextByOffset(
     offset: number,
     logger: BaseLogger,
-    tx = this.prisma,
+    tx?: PrismaTx,
   ): Promise<GetTextByOffsetResponse> {
-    logger.info(`Repository: Fetching monoalphabetic text by offset ${offset}.`, { offset });
+    const client = tx || this.prisma;
     try {
-      const [randomTextRecord] = await tx.originalText.findMany({
+      const [randomTextRecord] = await client.originalText.findMany({
         skip: offset - 1,
         take: 1,
       });
+      logger.info(`Repository: Fetched monoalphabetic text by offset ${offset}.`, { offset });
       if (!randomTextRecord) {
         logger.error(
           `Repository: Monoalphabetic text with offset ${offset} not found in database.`,
@@ -65,14 +67,15 @@ export class MonoalphabeticRepository implements IMonoalphabeticRepository {
     }
   }
 
-  public async getTextById(textId: number, logger: BaseLogger, tx = this.prisma): Promise<string> {
-    logger.info(`Repository: Fetching monoalphabetic text by ID ${textId}.`, { textId });
+  public async getTextById(textId: number, logger: BaseLogger, tx?: PrismaTx): Promise<string> {
+    const client = tx || this.prisma;
     try {
-      const textRecord = await tx.originalText.findUniqueOrThrow({
+      const textRecord = await client.originalText.findUniqueOrThrow({
         where: {
           id: textId,
         },
       });
+      logger.info(`Repository: Fetched monoalphabetic text by ID ${textId}.`, { textId });
       return textRecord.content;
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
@@ -93,14 +96,11 @@ export class MonoalphabeticRepository implements IMonoalphabeticRepository {
     originalTextId: number,
     encryptionMapping: FullLetterMapping,
     logger: BaseLogger,
-    tx = this.prisma,
+    tx?: PrismaTx,
   ): Promise<void> {
-    logger.info(
-      `Repository: Creating new monoalphabetic session with ID ${sessionId} and expiration date ${expirationDate}.`,
-      { sessionId, expirationDate },
-    );
+    const client = tx || this.prisma;
     try {
-      await tx.monoalphabeticSession.create({
+      await client.monoalphabeticSession.create({
         data: {
           encryptionMapping: encryptionMapping,
           expirationDate: expirationDate,
@@ -110,6 +110,10 @@ export class MonoalphabeticRepository implements IMonoalphabeticRepository {
           sessionId: sessionId,
         },
       });
+      logger.info(
+        `Repository: Created new monoalphabetic session with ID ${sessionId} and expiration date ${expirationDate}.`,
+        { sessionId, expirationDate },
+      );
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         if (error.code === "P2002") {
@@ -131,11 +135,11 @@ export class MonoalphabeticRepository implements IMonoalphabeticRepository {
   public async getSessionById(
     sessionId: string,
     logger: BaseLogger,
-    tx = this.prisma,
+    tx?: PrismaTx,
   ): Promise<GetSessionResponse> {
-    logger.info(`Repository: Fetching monoalphabetic session by ID ${sessionId}.`, { sessionId });
+    const client = tx || this.prisma;
     try {
-      const session = await tx.monoalphabeticSession.findUniqueOrThrow({
+      const session = await client.monoalphabeticSession.findUniqueOrThrow({
         where: {
           sessionId,
         },
@@ -146,7 +150,7 @@ export class MonoalphabeticRepository implements IMonoalphabeticRepository {
           originalTextId: true,
         },
       });
-      logger.debug(`Repository: Fetched monoalphabetic session with ID ${sessionId}.`, {
+      logger.info(`Repository: Fetched monoalphabetic session with ID ${sessionId}.`, {
         sessionId,
       });
       return {
@@ -173,11 +177,11 @@ export class MonoalphabeticRepository implements IMonoalphabeticRepository {
     expirationDate: Date,
     logger: BaseLogger,
     isHintConsumed?: boolean,
-    tx = this.prisma,
+    tx?: PrismaTx,
   ): Promise<void> {
-    logger.info(`Repository: Updating monoalphabetic session with ID ${sessionId}.`, { sessionId });
+    const client = tx || this.prisma;
     try {
-      await tx.monoalphabeticSession.update({
+      await client.monoalphabeticSession.update({
         where: {
           sessionId,
         },
@@ -186,7 +190,7 @@ export class MonoalphabeticRepository implements IMonoalphabeticRepository {
           expirationDate: expirationDate,
         },
       });
-      logger.debug(
+      logger.info(
         `Repository: Updated monoalphabetic session with ID ${sessionId}. Hints used: ${isHintConsumed ? 1 : 0}.`,
         { sessionId, isHintConsumed },
       );
@@ -203,13 +207,16 @@ export class MonoalphabeticRepository implements IMonoalphabeticRepository {
     }
   }
 
-  public async deleteSession(sessionId: string, logger: BaseLogger, tx = this.prisma): Promise<void> {
-    logger.info(`Repository: Deleting monoalphabetic session with ID ${sessionId}.`, { sessionId });
+  public async deleteSession(sessionId: string, logger: BaseLogger, tx?: PrismaTx): Promise<void> {
+    const client = tx || this.prisma;
     try {
-      await tx.monoalphabeticSession.delete({
+      await client.monoalphabeticSession.delete({
         where: {
           sessionId: sessionId,
         },
+      });
+      logger.info(`Repository: Deleted monoalphabetic session with ID ${sessionId}.`, {
+        sessionId,
       });
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
@@ -224,26 +231,34 @@ export class MonoalphabeticRepository implements IMonoalphabeticRepository {
     }
   }
 
-  public async deleteSessionsOlderThan(expirationDate: Date, logger: BaseLogger, tx = this.prisma): Promise<void> {
-    logger.info(`Repository: Deleting monoalphabetic sessions older than ${expirationDate}.`, {
-      expirationDate,
-    });
+  public async deleteSessionsOlderThan(
+    expirationDate: Date,
+    logger: BaseLogger,
+    tx?: PrismaTx,
+  ): Promise<void> {
+    const client = tx || this.prisma;
     try {
-      const { count } = await tx.monoalphabeticSession.deleteMany({
+      const { count } = await client.monoalphabeticSession.deleteMany({
         where: {
           expirationDate: {
             lt: expirationDate,
           },
         },
       });
-      logger.info(`Repository: Deleted ${count} monoalphabetic sessions older than ${expirationDate}.`, {
-        count,
-        expirationDate,
-      });
+      logger.info(
+        `Repository: Deleted ${count} monoalphabetic sessions older than ${expirationDate}.`,
+        {
+          count,
+          expirationDate,
+        },
+      );
     } catch (_error) {
-      logger.error(`Repository: Failed to delete monoalphabetic sessions older than ${expirationDate}.`, {
-        expirationDate,
-      });
+      logger.error(
+        `Repository: Failed to delete monoalphabetic sessions older than ${expirationDate}.`,
+        {
+          expirationDate,
+        },
+      );
       throw new AppError("Failed to delete monoalphabetic sessions.", 500, false);
     }
   }

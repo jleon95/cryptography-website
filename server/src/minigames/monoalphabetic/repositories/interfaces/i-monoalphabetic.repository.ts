@@ -1,5 +1,5 @@
-import type { PrismaClient } from "@prisma/client";
 import type { BaseLogger } from "pino";
+import type { PrismaTx } from "../../../../prisma/prisma-tx.js";
 import type { FullLetterMapping } from "../../dtos/logic.dto.js";
 
 export type GetSessionResponse = {
@@ -15,15 +15,15 @@ export type GetTextByOffsetResponse = {
 };
 
 export interface IMonoalphabeticRepository {
-  getNumberOfTextsInDatabase(logger: BaseLogger, tx?: PrismaClient): Promise<number>;
+  getNumberOfTextsInDatabase(logger: BaseLogger, tx?: PrismaTx): Promise<number>;
 
   getTextByOffset(
     offset: number,
     logger: BaseLogger,
-    tx?: PrismaClient,
+    tx?: PrismaTx,
   ): Promise<GetTextByOffsetResponse>;
 
-  getTextById(textId: number, logger: BaseLogger, tx?: PrismaClient): Promise<string>;
+  getTextById(textId: number, logger: BaseLogger, tx?: PrismaTx): Promise<string>;
 
   createSession(
     sessionId: string,
@@ -31,24 +31,20 @@ export interface IMonoalphabeticRepository {
     originalTextId: number,
     encryptionMapping: FullLetterMapping,
     logger: BaseLogger,
-    tx?: PrismaClient,
+    tx?: PrismaTx,
   ): Promise<void>;
 
-  getSessionById(
-    sessionId: string,
-    logger: BaseLogger,
-    tx?: PrismaClient,
-  ): Promise<GetSessionResponse>;
+  getSessionById(sessionId: string, logger: BaseLogger, tx?: PrismaTx): Promise<GetSessionResponse>;
 
   updateSession(
     sessionId: string,
     expirationDate: Date,
     logger: BaseLogger,
     isHintConsumed?: boolean,
-    tx?: PrismaClient,
+    tx?: PrismaTx,
   ): Promise<void>;
 
-  deleteSession(sessionId: string, logger: BaseLogger, tx?: PrismaClient): Promise<void>;
+  deleteSession(sessionId: string, logger: BaseLogger, tx?: PrismaTx): Promise<void>;
 
-  deleteSessionsOlderThan(expirationDate: Date, logger: BaseLogger, tx?: PrismaClient): Promise<void>;
+  deleteSessionsOlderThan(expirationDate: Date, logger: BaseLogger, tx?: PrismaTx): Promise<void>;
 }
