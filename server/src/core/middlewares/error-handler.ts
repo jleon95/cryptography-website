@@ -16,3 +16,5 @@ export const errorHandler = (err: Error, _req: Request, res: Response, _next: Ne
     ...(isDev ? { details: err.message, stack: err.stack } : {}),
   });
 };
+
+export default errorHandler;
