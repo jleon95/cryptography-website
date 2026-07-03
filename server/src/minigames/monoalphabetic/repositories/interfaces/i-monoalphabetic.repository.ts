@@ -9,28 +9,30 @@ export type GetSessionResponse = {
 };
 
 export interface IMonoalphabeticRepository {
-  getNumberOfTextsInDatabase(tx?: PrismaClient): Promise<number>;
+  getNumberOfTextsInDatabase(logger, tx?: PrismaClient): Promise<number>;
 
-  getTextByOffset(offset: number, tx?: PrismaClient): Promise<string>;
+  getTextByOffset(offset: number, logger, tx?: PrismaClient): Promise<string>;
 
-  getTextById(textId: number, tx?: PrismaClient): Promise<string>;
+  getTextById(textId: number, logger, tx?: PrismaClient): Promise<string>;
 
   createSession(
     sessionId: string,
     expirationDate: Date,
     originalTextId: number,
     encryptionMapping: LetterMapping,
+    logger,
     tx?: PrismaClient,
   ): Promise<void>;
 
-  getSessionById(sessionId: string, tx?: PrismaClient): Promise<GetSessionResponse>;
+  getSessionById(sessionId: string, logger, tx?: PrismaClient): Promise<GetSessionResponse>;
 
   updateSession(
     sessionId: string,
     expirationDate: Date,
+    logger,
     isHintConsumed?: boolean,
     tx?: PrismaClient,
   ): Promise<void>;
 
-  deleteSession(sessionId: string, tx?: PrismaClient): Promise<void>;
+  deleteSession(sessionId: string, logger, tx?: PrismaClient): Promise<void>;
 }
