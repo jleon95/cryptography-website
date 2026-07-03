@@ -200,4 +200,10 @@ export class MonoalphabeticService {
     );
     return revealedText;
   }
+
+  public async deleteExpiredSessions(logger: BaseLogger): Promise<void> {
+    logger.info("Service: Deleting expired monoalphabetic sessions.");
+    await this.monoalphabeticRepository.deleteSessionsOlderThan(new Date(), logger);
+    logger.info("Service: Successfully deleted expired monoalphabetic sessions.");
+  }
 }
