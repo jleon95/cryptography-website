@@ -176,7 +176,12 @@ export class MonoalphabeticService {
       currentSession.originalTextId,
       logger,
     );
-    const newEncryptedTextInfo = createNewEncryptedText(originalText, keepSpaces, keepPunctuation);
+    const newEncryptedTextInfo = createNewEncryptedText(
+      originalText,
+      keepSpaces,
+      keepPunctuation,
+      currentSession.encryptionMapping,
+    );
     const expirationDate = createExpirationDate();
     await this.monoalphabeticRepository.updateSession(sessionId, expirationDate, logger);
     logger.info(

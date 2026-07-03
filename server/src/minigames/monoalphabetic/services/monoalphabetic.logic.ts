@@ -1,5 +1,9 @@
 import { env as validEnv } from "../../../env.js";
-import type { FullLetterMapping, PartialLetterMapping, ValidatedLetterMapping } from "../dtos/logic.dto.js";
+import type {
+  FullLetterMapping,
+  PartialLetterMapping,
+  ValidatedLetterMapping,
+} from "../dtos/logic.dto.js";
 
 // --- Expiration dates for monoalphabetic sessions ---
 export function createExpirationDate(): Date {
@@ -11,6 +15,7 @@ export function createNewEncryptedText(
   newText: string,
   keepSpaces: boolean = false,
   keepPunctuation: boolean = false,
+  existingLetterMapping?: FullLetterMapping,
 ): { encryptedText: string; letterMapping: FullLetterMapping } {
   newText = newText
     .normalize("NFD")
@@ -19,21 +24,29 @@ export function createNewEncryptedText(
   newText = newText.replace(/N\u0303/gu, "\u00D1"); // Swap N + ~ modifier for the proper character
   newText = keepSpaces ? newText : newText.replace(/\s/gu, "");
   newText = keepPunctuation ? newText : newText.replace(/\p{Punctuation}/gu, "");
-  return encryptText(newText);
+  return encryptText(newText, existingLetterMapping);
 }
 
-function encryptText(text: string): { encryptedText: string; letterMapping: FullLetterMapping } {
-  const letters = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("");
-  const shuffledLetters = shuffleLetters(letters);
-  const mapping: FullLetterMapping = {};
+function encryptText(
+  text: string,
+  existingMapping?: FullLetterMapping,
+): { encryptedText: string; letterMapping: FullLetterMapping } {
+  let mapping: FullLetterMapping = {};
 
-  for (let i = 0; i < letters.length; i++) {
-    const letter = letters[i];
-    const shuffledLetter = shuffledLetters[i];
-
-    if (letter === undefined || shuffledLetter === undefined) continue;
-
-    mapping[letter] = shuffledLetter;
+  if(existingMapping !== undefined){
+    mapping = existingMapping;
+  } else {
+    const letters = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("");
+    const shuffledLetters = shuffleLetters(letters);
+  
+    for (let i = 0; i < letters.length; i++) {
+      const letter = letters[i];
+      const shuffledLetter = shuffledLetters[i];
+  
+      if (letter === undefined || shuffledLetter === undefined) continue;
+  
+      mapping[letter] = shuffledLetter;
+    }
   }
 
   // Careful: the text may contain characters that are not in the letter mapping, such as spaces or punctuation. Those should be left unchanged.
