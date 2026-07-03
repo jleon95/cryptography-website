@@ -52,7 +52,7 @@ export class MonoalphabeticService {
     logger.info("Service: Starting new monoalphabetic session.");
     const numberOfTextsInDatabase =
       await this.monoalphabeticRepository.getNumberOfTextsInDatabase();
-    const randomTextIndex = Math.floor(Math.random() * numberOfTextsInDatabase) + 1;
+    const randomTextIndex = Math.floor(Math.random() * numberOfTextsInDatabase);
     logger.debug(
       `Service: Randomly selected text index ${randomTextIndex} for new monoalphabetic session.`,
       { randomTextIndex },
