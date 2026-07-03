@@ -9,7 +9,7 @@ const monoRouter = Router();
 
 // Dependency injection
 const repository = new MonoalphabeticRepository(prisma);
-const service = new MonoalphabeticService(repository);
+const service = new MonoalphabeticService(repository, prisma);
 const controller = new MonoalphabeticController(service);
 
 const sessionCleanupTask = new SessionCleanupTask(service);

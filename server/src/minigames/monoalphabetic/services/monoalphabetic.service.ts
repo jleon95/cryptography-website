@@ -1,3 +1,4 @@
+import type { PrismaClient } from "@prisma/client";
 import type { BaseLogger } from "pino";
 import { MonoalphabeticNoHintsLeftError } from "../../../core/errors/errors.js";
 import { env as validEnv } from "../../../env.js";
@@ -47,7 +48,10 @@ export type ValidateMappingResponse = {
 };
 
 export class MonoalphabeticService {
-  constructor(private monoalphabeticRepository: IMonoalphabeticRepository) {}
+  constructor(
+    private monoalphabeticRepository: IMonoalphabeticRepository,
+    private prisma: PrismaClient,
+  ) {}
 
   public async startNewSession(
     keepSpaces: boolean,
@@ -190,15 +194,28 @@ export class MonoalphabeticService {
       sessionId,
       logger,
     );
-    const revealedText: string = await this.monoalphabeticRepository.getTextById(
-      currentSession.originalTextId,
-      logger,
-    );
-    logger.info(
-      `Service: Successfully revealed original text for monoalphabetic session ${sessionId}.`,
-      { sessionId },
-    );
-    return revealedText;
+    return this.prisma.$transaction(async (tx) => {
+      const revealedText: string = await this.monoalphabeticRepository.getTextById(
+        currentSession.originalTextId,
+        logger,
+        tx,
+      );
+      logger.debug(
+        `Service: Successfully retrieved original text for monoalphabetic session ${sessionId}.`,
+        { sessionId },
+      );
+      await this.monoalphabeticRepository.deleteSession(sessionId, logger, tx);
+      logger.debug(`Service: Successfully deleted monoalphabetic session ${sessionId}.`, {
+        sessionId,
+      });
+      logger.info(
+        `Service: Successfully revealed original text for monoalphabetic session ${sessionId}.`,
+        {
+          sessionId,
+        },
+      );
+      return revealedText;
+    });
   }
 
   public async deleteExpiredSessions(logger: BaseLogger): Promise<void> {
