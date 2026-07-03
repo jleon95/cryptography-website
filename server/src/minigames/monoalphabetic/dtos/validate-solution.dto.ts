@@ -1,11 +1,11 @@
 import { type as arkType } from "arktype";
-import { LetterMapping, ValidatedLetterMapping } from "./logic.dto.js";
+import { PartialLetterMapping, ValidatedLetterMapping } from "./logic.dto.js";
 
 export const ValidationRequest = arkType({
   sessionData: {
     sessionId: "string.uuid",
   },
-  letterMapping: LetterMapping,
+  letterMapping: PartialLetterMapping,
 });
 
 export type ValidationRequest = typeof ValidationRequest.infer;
