@@ -1,6 +1,5 @@
 import { type as arkType, TraversalError } from "arktype";
 import type { NextFunction, Request, Response } from "express";
-import logger from "../../../../logger.js";
 import { ValidationError } from "../../../core/errors/errors.js";
 import { HintRequest, type HintResponse } from "../dtos/request-hint.dto.js";
 import { NewTextRequest, type NewTextResponse } from "../dtos/request-new-text.dto.js";
@@ -13,6 +12,8 @@ export class MonoalphabeticController {
   constructor(private monoalphabeticService: MonoalphabeticService) {}
 
   public createSession = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    const logger = req.log;
+    logger.info("Controller: Received request to create new monoalphabetic session.");
     try {
       const validData: NewTextRequest = NewTextRequest.assert(req.body);
       const newSession: NewTextResponse = await this.monoalphabeticService.startNewSession(
@@ -20,19 +21,23 @@ export class MonoalphabeticController {
         validData.difficultyOptions.keepPunctuation,
       );
       res.json(newSession);
+      logger.info("Controller: Successfully created new monoalphabetic session.");
     } catch (error) {
       if (error instanceof TraversalError) {
-        logger.error("Invalid request data when creating new monoalphabetic session:", error.name, error.message);
+        logger.error("Controller: Invalid request data when creating new monoalphabetic session.");
         next(new ValidationError(
           "Invalid request data when creating new monoalphabetic session.",
           "content",
         ));
       }
+      logger.error("Controller: Unexpected error when creating new monoalphabetic session.")
       next(error);
     }
   };
 
   public requestHint = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    const logger = req.log;
+    logger.info("Controller: Received request to generate hint in monoalphabetic session.");
     try {
       const validData: HintRequest = HintRequest.assert(req.body);
       const hintInfo: HintResponse = await this.monoalphabeticService.generateHint(
@@ -40,10 +45,13 @@ export class MonoalphabeticController {
         validData.requestedLetter,
       );
       res.json(hintInfo);
+      logger.info("Controller: Successfully generated hint in monoalphabetic session.");
     } catch (error) {
       if (error instanceof TraversalError) {
-        next(new ValidationError("Invalid request data when requesting hint.", "content"));
+        logger.error("Controller: Invalid request data when requesting hint in monoalphabetic session.");
+        next(new ValidationError("Controller: Invalid request data when requesting hint in monoalphabetic session.", "content"));
       }
+      logger.error("Controller: Unexpected error when requesting hint in monoalphabetic session.")
       next(error);
     }
   };
@@ -53,6 +61,8 @@ export class MonoalphabeticController {
     res: Response,
     next: NextFunction,
   ): Promise<void> => {
+    const logger = req.log;
+    logger.info("Controller: Received request to validate monoalphabetic mapping.");
     try {
       const validData: ValidationRequest = ValidationRequest.assert(req.body);
       const validationResult: ValidationResponse = await this.monoalphabeticService.validateMapping(
@@ -60,13 +70,16 @@ export class MonoalphabeticController {
         validData.letterMapping,
       );
       res.json(validationResult);
+      logger.info("Controller: Successfully validated monoalphabetic mapping.");
     } catch (error) {
       if (error instanceof TraversalError) {
+        logger.error("Controller: Invalid request data when validating letter mapping.")
         next(new ValidationError(
           "Invalid request data when validating letter mapping.",
           "content",
         ));
       }
+      logger.error("Controller: Unexpected error when validating letter mapping.")
       next(error);
     }
   };
@@ -76,6 +89,8 @@ export class MonoalphabeticController {
     res: Response,
     next: NextFunction,
   ): Promise<void> => {
+    const logger = req.log;
+    logger.info("Controller: Received request to update monoalphabetic text difficulty settings.");
     try {
       const validData: UpdateTextRequest = UpdateTextRequest.assert(req.body);
       const updatedTextInfo: UpdateTextResponse =
@@ -85,31 +100,39 @@ export class MonoalphabeticController {
           validData.difficultyOptions.keepPunctuation,
         );
       res.json(updatedTextInfo);
+      logger.info("Controller: Successfully updated monoalphabetic text difficulty settings.");
     } catch (error) {
       if (error instanceof TraversalError) {
+        logger.error("Controller: Invalid request data when updating monoalphabetic text difficulty settings.")
         next(new ValidationError(
           "Invalid request data when updating text difficulty options.",
           "content",
         ));
       }
+      logger.error("Controller: Unexpected error when updating monoalphabetic text difficulty settings.")
       next(error);
     }
   };
 
   public revealText = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    const logger = req.log;
+    logger.info("Controller: Received request to reveal monoalphabetic text.");
     try {
       const validData: RevealTextRequest = RevealTextRequest.assert(req.body);
       const originalText = await this.monoalphabeticService.revealText(
         validData.sessionData.sessionId,
       );
       res.json({ originalText } as RevealTextResponse);
+      logger.info("Controller: Successfully revealed monoalphabetic text.");
     } catch (error) {
       if (error instanceof TraversalError) {
+        logger.error("Controller: Invalid request data when revealing monoalphabetic text.")
         next(new ValidationError(
           "Invalid request data when revealing monoalphabetic text.",
           "content",
         ));
       }
+      logger.error("Controller: Unexpected error when revealing monoalphabetic text.")
       next(error);
     }
   };
