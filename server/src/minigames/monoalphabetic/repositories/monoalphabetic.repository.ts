@@ -10,37 +10,54 @@ import type {
 export class MonoalphabeticRepository implements IMonoalphabeticRepository {
   constructor(private prisma: PrismaClient) {}
 
-  public async getNumberOfTextsInDatabase(tx = this.prisma): Promise<number> {
+  public async getNumberOfTextsInDatabase(logger, tx = this.prisma): Promise<number> {
+    logger.info("Repository: Fetching number of texts in database.");
     try {
-      return await tx.originalText.count();
+      const count = await tx.originalText.count();
+      logger.debug(`Repository: Fetched number of texts (${count}) from database.`);
+      return count;
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        logger.error("Repository: Failed to get number of texts in database.");
         throw new NotFoundError("Failed to get number of texts in database.");
       }
       throw new AppError("Failed to get number of texts in database.", 500, false);
     }
   }
 
-  public async getTextByOffset(offset: number, tx = this.prisma): Promise<string> {
+  public async getTextByOffset(offset: number, logger, tx = this.prisma): Promise<string> {
+    logger.info(`Repository: Fetching monoalphabetic text by offset ${offset}.`, { offset });
     try {
       const [randomTextRecord] = await tx.originalText.findMany({
         skip: offset - 1,
         take: 1,
       });
       if (!randomTextRecord) {
+        logger.error(
+          `Repository: Monoalphabetic text with offset ${offset} not found in database.`,
+          { offset },
+        );
         throw new NotFoundError("Monoalphabetic text not found in database.");
       }
+      logger.debug(`Repository: Fetched monoalphabetic text with ${offset} from database.`, {
+        offset,
+      });
       return randomTextRecord.content;
     } catch (error) {
-      if (error instanceof AppError) {
-        throw error;
+      if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        logger.error(
+          `Repository: Monoalphabetic text with offset ${offset} not found in database.`,
+          { offset },
+        );
+        throw new NotFoundError("Monoalphabetic text not found in database.");
       } else {
         throw new AppError("Failed to get monoalphabetic text from database.", 500, false);
       }
     }
   }
 
-  public async getTextById(textId: number, tx = this.prisma): Promise<string> {
+  public async getTextById(textId: number, logger, tx = this.prisma): Promise<string> {
+    logger.info(`Repository: Fetching monoalphabetic text by ID ${textId}.`, { textId });
     try {
       const textRecord = await tx.originalText.findUniqueOrThrow({
         where: {
@@ -51,6 +68,9 @@ export class MonoalphabeticRepository implements IMonoalphabeticRepository {
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         if (error.code === "P2025") {
+          logger.error(`Repository: Monoalphabetic text with ID ${textId} not found in database.`, {
+            textId,
+          });
           throw new NotFoundError("Monoalphabetic text not found.");
         }
       }
@@ -63,8 +83,13 @@ export class MonoalphabeticRepository implements IMonoalphabeticRepository {
     expirationDate: Date,
     originalTextId: number,
     encryptionMapping: LetterMapping,
+    logger,
     tx = this.prisma,
   ): Promise<void> {
+    logger.info(
+      `Repository: Creating new monoalphabetic session with ID ${sessionId} and expiration date ${expirationDate}.`,
+      { sessionId, expirationDate },
+    );
     try {
       await tx.monoalphabeticSession.create({
         data: {
@@ -79,8 +104,14 @@ export class MonoalphabeticRepository implements IMonoalphabeticRepository {
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         if (error.code === "P2002") {
+          logger.error(`Repository: Monoalphabetic session with ID ${sessionId} already exists.`, {
+            sessionId,
+          });
           throw new ConflictError(`Monoalphabetic session already exists.`);
         } else if (error.code === "P2003") {
+          logger.error(`Repository: Monoalphabetic text with ID ${originalTextId} not found.`, {
+            originalTextId,
+          });
           throw new NotFoundError(`Monoalphabetic text not found.`);
         }
       }
@@ -88,7 +119,12 @@ export class MonoalphabeticRepository implements IMonoalphabeticRepository {
     }
   }
 
-  public async getSessionById(sessionId: string, tx = this.prisma): Promise<GetSessionResponse> {
+  public async getSessionById(
+    sessionId: string,
+    logger,
+    tx = this.prisma,
+  ): Promise<GetSessionResponse> {
+    logger.info(`Repository: Fetching monoalphabetic session by ID ${sessionId}.`, { sessionId });
     try {
       const session = await tx.monoalphabeticSession.findUniqueOrThrow({
         where: {
@@ -101,6 +137,9 @@ export class MonoalphabeticRepository implements IMonoalphabeticRepository {
           originalTextId: true,
         },
       });
+      logger.debug(`Repository: Fetched monoalphabetic session with ID ${sessionId}.`, {
+        sessionId,
+      });
       return {
         encryptionMapping: session.encryptionMapping,
         expirationDate: session.expirationDate,
@@ -110,6 +149,9 @@ export class MonoalphabeticRepository implements IMonoalphabeticRepository {
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         if (error.code === "P2025") {
+          logger.error(`Repository: Monoalphabetic session with ID ${sessionId} not found.`, {
+            sessionId,
+          });
           throw new NotFoundError("Monoalphabetic session not found.");
         }
       }
@@ -120,26 +162,31 @@ export class MonoalphabeticRepository implements IMonoalphabeticRepository {
   public async updateSession(
     sessionId: string,
     expirationDate: Date,
+    logger,
     isHintConsumed?: boolean,
     tx = this.prisma,
   ): Promise<void> {
-    if (!isHintConsumed) {
-      return;
-    }
-
+    logger.info(`Repository: Updating monoalphabetic session with ID ${sessionId}.`, { sessionId });
     try {
       await tx.monoalphabeticSession.update({
         where: {
           sessionId,
         },
         data: {
-          hintsUsed: { increment: 1 },
+          hintsUsed: { increment: isHintConsumed ? 1 : 0 },
           expirationDate: expirationDate,
         },
       });
+      logger.debug(
+        `Repository: Updated monoalphabetic session with ID ${sessionId}. Hints used: ${isHintConsumed ? 1 : 0}.`,
+        { sessionId, isHintConsumed },
+      );
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         if (error.code === "P2025") {
+          logger.error(`Repository: Monoalphabetic session with ID ${sessionId} not found.`, {
+            sessionId,
+          });
           throw new NotFoundError("Monoalphabetic session not found.");
         }
       }
@@ -147,7 +194,8 @@ export class MonoalphabeticRepository implements IMonoalphabeticRepository {
     }
   }
 
-  public async deleteSession(sessionId: string, tx = this.prisma): Promise<void> {
+  public async deleteSession(sessionId: string, logger, tx = this.prisma): Promise<void> {
+    logger.info(`Repository: Deleting monoalphabetic session with ID ${sessionId}.`, { sessionId });
     try {
       await tx.monoalphabeticSession.delete({
         where: {
@@ -157,6 +205,9 @@ export class MonoalphabeticRepository implements IMonoalphabeticRepository {
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         if (error.code === "P2025") {
+          logger.error(`Repository: Monoalphabetic session with ID ${sessionId} not found.`, {
+            sessionId,
+          });
           throw new NotFoundError("Monoalphabetic session not found.");
         }
       }
