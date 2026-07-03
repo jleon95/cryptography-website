@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from "@prisma/client";
+import type { BaseLogger } from "pino";
 import { AppError, ConflictError, NotFoundError } from "../../../core/errors/errors.js";
 import { env as validEnv } from "../../../env.js";
 import type { FullLetterMapping } from "../dtos/logic.dto.js";
@@ -11,7 +12,7 @@ import type {
 export class MonoalphabeticRepository implements IMonoalphabeticRepository {
   constructor(private prisma: PrismaClient) {}
 
-  public async getNumberOfTextsInDatabase(logger, tx = this.prisma): Promise<number> {
+  public async getNumberOfTextsInDatabase(logger: BaseLogger, tx = this.prisma): Promise<number> {
     logger.info("Repository: Fetching number of texts in database.");
     try {
       const count = await tx.originalText.count();
@@ -26,7 +27,11 @@ export class MonoalphabeticRepository implements IMonoalphabeticRepository {
     }
   }
 
-  public async getTextByOffset(offset: number, logger, tx = this.prisma): Promise<GetTextByOffsetResponse> {
+  public async getTextByOffset(
+    offset: number,
+    logger: BaseLogger,
+    tx = this.prisma,
+  ): Promise<GetTextByOffsetResponse> {
     logger.info(`Repository: Fetching monoalphabetic text by offset ${offset}.`, { offset });
     try {
       const [randomTextRecord] = await tx.originalText.findMany({
@@ -60,7 +65,7 @@ export class MonoalphabeticRepository implements IMonoalphabeticRepository {
     }
   }
 
-  public async getTextById(textId: number, logger, tx = this.prisma): Promise<string> {
+  public async getTextById(textId: number, logger: BaseLogger, tx = this.prisma): Promise<string> {
     logger.info(`Repository: Fetching monoalphabetic text by ID ${textId}.`, { textId });
     try {
       const textRecord = await tx.originalText.findUniqueOrThrow({
@@ -87,7 +92,7 @@ export class MonoalphabeticRepository implements IMonoalphabeticRepository {
     expirationDate: Date,
     originalTextId: number,
     encryptionMapping: FullLetterMapping,
-    logger,
+    logger: BaseLogger,
     tx = this.prisma,
   ): Promise<void> {
     logger.info(
@@ -125,7 +130,7 @@ export class MonoalphabeticRepository implements IMonoalphabeticRepository {
 
   public async getSessionById(
     sessionId: string,
-    logger,
+    logger: BaseLogger,
     tx = this.prisma,
   ): Promise<GetSessionResponse> {
     logger.info(`Repository: Fetching monoalphabetic session by ID ${sessionId}.`, { sessionId });
@@ -166,7 +171,7 @@ export class MonoalphabeticRepository implements IMonoalphabeticRepository {
   public async updateSession(
     sessionId: string,
     expirationDate: Date,
-    logger,
+    logger: BaseLogger,
     isHintConsumed?: boolean,
     tx = this.prisma,
   ): Promise<void> {
@@ -198,7 +203,7 @@ export class MonoalphabeticRepository implements IMonoalphabeticRepository {
     }
   }
 
-  public async deleteSession(sessionId: string, logger, tx = this.prisma): Promise<void> {
+  public async deleteSession(sessionId: string, logger: BaseLogger, tx = this.prisma): Promise<void> {
     logger.info(`Repository: Deleting monoalphabetic session with ID ${sessionId}.`, { sessionId });
     try {
       await tx.monoalphabeticSession.delete({

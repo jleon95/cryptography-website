@@ -1,3 +1,4 @@
+import type { BaseLogger } from "pino";
 import { MonoalphabeticNoHintsLeftError } from "../../../core/errors/errors.js";
 import { env as validEnv } from "../../../env.js";
 import type {
@@ -51,7 +52,7 @@ export class MonoalphabeticService {
   public async startNewSession(
     keepSpaces: boolean,
     keepPunctuation: boolean,
-    logger,
+    logger: BaseLogger,
   ): Promise<StartNewSessionResponse> {
     logger.info("Service: Starting new monoalphabetic session.");
     const numberOfTextsInDatabase =
@@ -61,7 +62,10 @@ export class MonoalphabeticService {
       `Service: Randomly selected text offset ${randomTextOffset} for new monoalphabetic session.`,
       { randomTextOffset },
     );
-    const newTextInfo = await this.monoalphabeticRepository.getTextByOffset(randomTextOffset, logger);
+    const newTextInfo = await this.monoalphabeticRepository.getTextByOffset(
+      randomTextOffset,
+      logger,
+    );
     logger.debug(`Service: Fetched new text with offset ${randomTextOffset}.`, {
       randomTextOffset,
     });
@@ -91,7 +95,7 @@ export class MonoalphabeticService {
   public async generateHint(
     sessionId: string,
     requestedLetter: string,
-    logger,
+    logger: BaseLogger,
   ): Promise<GenerateHintResponse> {
     logger.info(`Service: Generating hint for monoalphabetic session ${sessionId}.`, { sessionId });
     const currentSession: GetSessionResponse = await this.monoalphabeticRepository.getSessionById(
@@ -124,7 +128,7 @@ export class MonoalphabeticService {
   public async validateMapping(
     sessionId: string,
     userMapping: PartialLetterMapping,
-    logger,
+    logger: BaseLogger,
   ): Promise<ValidateMappingResponse> {
     logger.info(`Service: Validating letter mapping for monoalphabetic session ${sessionId}.`, {
       sessionId,
@@ -139,7 +143,7 @@ export class MonoalphabeticService {
       correctMapping,
     );
     const expirationDate = createExpirationDate();
-    this.monoalphabeticRepository.updateSession(sessionId, expirationDate, logger);
+    await this.monoalphabeticRepository.updateSession(sessionId, expirationDate, logger);
     logger.info(
       `Service: Successfully validated letter mapping for monoalphabetic session ${sessionId}.`,
       { sessionId },
@@ -154,7 +158,7 @@ export class MonoalphabeticService {
     sessionId: string,
     keepSpaces: boolean,
     keepPunctuation: boolean,
-    logger,
+    logger: BaseLogger,
   ): Promise<UpdateTextWithDifficultyOptionsResponse> {
     logger.info(
       `Service: Updating text difficulty options for monoalphabetic session ${sessionId}.`,
@@ -170,7 +174,7 @@ export class MonoalphabeticService {
     );
     const newEncryptedTextInfo = createNewEncryptedText(originalText, keepSpaces, keepPunctuation);
     const expirationDate = createExpirationDate();
-    this.monoalphabeticRepository.updateSession(sessionId, expirationDate, logger);
+    await this.monoalphabeticRepository.updateSession(sessionId, expirationDate, logger);
     logger.info(
       `Service: Successfully updated text difficulty options for monoalphabetic session ${sessionId}.`,
       { sessionId },
@@ -178,7 +182,7 @@ export class MonoalphabeticService {
     return { encryptedText: newEncryptedTextInfo.encryptedText, sessionData: { expirationDate } };
   }
 
-  public async revealText(sessionId: string, logger): Promise<string> {
+  public async revealText(sessionId: string, logger: BaseLogger): Promise<string> {
     logger.info(`Service: Revealing original text for monoalphabetic session ${sessionId}.`, {
       sessionId,
     });

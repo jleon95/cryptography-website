@@ -1,5 +1,6 @@
 import { type as arkType, TraversalError } from "arktype";
 import type { NextFunction, Request, Response } from "express";
+import type { BaseLogger } from "pino";
 import { ValidationError } from "../../../core/errors/errors.js";
 import { HintRequest, type HintResponse } from "../dtos/request-hint.dto.js";
 import { NewTextRequest, type NewTextResponse } from "../dtos/request-new-text.dto.js";
@@ -12,7 +13,7 @@ export class MonoalphabeticController {
   constructor(private monoalphabeticService: MonoalphabeticService) {}
 
   public createSession = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    const logger = req.log;
+    const logger: BaseLogger = req.log;
     logger.info("Controller: Received request to create new monoalphabetic session.");
     try {
       const validData: NewTextRequest = NewTextRequest.assert(req.body);
@@ -39,7 +40,7 @@ export class MonoalphabeticController {
   };
 
   public requestHint = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    const logger = req.log;
+    const logger: BaseLogger = req.log;
     logger.info("Controller: Received request to generate hint in monoalphabetic session.");
     try {
       const validData: HintRequest = HintRequest.assert(req.body);
@@ -72,7 +73,7 @@ export class MonoalphabeticController {
     res: Response,
     next: NextFunction,
   ): Promise<void> => {
-    const logger = req.log;
+    const logger: BaseLogger = req.log;
     logger.info("Controller: Received request to validate monoalphabetic mapping.");
     try {
       const validData: ValidationRequest = ValidationRequest.assert(req.body);
@@ -100,7 +101,7 @@ export class MonoalphabeticController {
     res: Response,
     next: NextFunction,
   ): Promise<void> => {
-    const logger = req.log;
+    const logger: BaseLogger = req.log;
     logger.info("Controller: Received request to update monoalphabetic text difficulty settings.");
     try {
       const validData: UpdateTextRequest = UpdateTextRequest.assert(req.body);
@@ -133,7 +134,7 @@ export class MonoalphabeticController {
   };
 
   public revealText = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    const logger = req.log;
+    const logger: BaseLogger = req.log;
     logger.info("Controller: Received request to reveal monoalphabetic text.");
     try {
       const validData: RevealTextRequest = RevealTextRequest.assert(req.body);
