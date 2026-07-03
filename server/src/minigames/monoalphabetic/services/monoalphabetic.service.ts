@@ -1,6 +1,10 @@
 import { MonoalphabeticNoHintsLeftError } from "../../../core/errors/errors.js";
 import { env as validEnv } from "../../../env.js";
-import type { FullLetterMapping, PartialLetterMapping, ValidatedLetterMapping } from "../dtos/logic.dto.js";
+import type {
+  FullLetterMapping,
+  PartialLetterMapping,
+  ValidatedLetterMapping,
+} from "../dtos/logic.dto.js";
 import type {
   GetSessionResponse,
   IMonoalphabeticRepository,
@@ -52,28 +56,32 @@ export class MonoalphabeticService {
     logger.info("Service: Starting new monoalphabetic session.");
     const numberOfTextsInDatabase =
       await this.monoalphabeticRepository.getNumberOfTextsInDatabase(logger);
-    const randomTextIndex = Math.floor(Math.random() * numberOfTextsInDatabase);
+    const randomTextOffset = Math.floor(Math.random() * numberOfTextsInDatabase) + 1;
     logger.debug(
-      `Service: Randomly selected text index ${randomTextIndex} for new monoalphabetic session.`,
-      { randomTextIndex },
+      `Service: Randomly selected text offset ${randomTextOffset} for new monoalphabetic session.`,
+      { randomTextOffset },
     );
-    const newText = await this.monoalphabeticRepository.getTextByOffset(randomTextIndex, logger);
-    logger.debug(`Service: Fetched new text with index ${randomTextIndex}.`, { randomTextIndex });
-    const encryptedTextInfo = createNewEncryptedText(newText, keepSpaces, keepPunctuation);
-    logger.debug(`Service: Encrypted text. Kept spaces: ${keepSpaces}. Kept punctuation: ${keepPunctuation}.`, { keepSpaces, keepPunctuation });
+    const newTextInfo = await this.monoalphabeticRepository.getTextByOffset(randomTextOffset, logger);
+    logger.debug(`Service: Fetched new text with offset ${randomTextOffset}.`, {
+      randomTextOffset,
+    });
+    const encryptedTextInfo = createNewEncryptedText(newTextInfo.text, keepSpaces, keepPunctuation);
+    logger.debug(
+      `Service: Encrypted text. Kept spaces: ${keepSpaces}. Kept punctuation: ${keepPunctuation}.`,
+      { keepSpaces, keepPunctuation },
+    );
     const newSessionId = crypto.randomUUID();
     const expirationDate = createExpirationDate();
     await this.monoalphabeticRepository.createSession(
       newSessionId,
       expirationDate,
-      randomTextIndex,
+      newTextInfo.id,
       encryptedTextInfo.letterMapping,
-      logger
+      logger,
     );
-    logger.info(
-      `Service: Successfully started new monoalphabetic session ${newSessionId}.`,
-      { newSessionId },
-    );
+    logger.info(`Service: Successfully started new monoalphabetic session ${newSessionId}.`, {
+      newSessionId,
+    });
     return {
       encryptedText: encryptedTextInfo.encryptedText,
       sessionData: { sessionId: newSessionId, expirationDate: expirationDate },
@@ -86,9 +94,14 @@ export class MonoalphabeticService {
     logger,
   ): Promise<GenerateHintResponse> {
     logger.info(`Service: Generating hint for monoalphabetic session ${sessionId}.`, { sessionId });
-    const currentSession: GetSessionResponse =
-      await this.monoalphabeticRepository.getSessionById(sessionId, logger);
-    logger.debug(`Service: Hints already used for monoalphabetic session ${sessionId}: ${currentSession.hintsUsed}.`, { sessionId, hintsUsed: currentSession.hintsUsed });
+    const currentSession: GetSessionResponse = await this.monoalphabeticRepository.getSessionById(
+      sessionId,
+      logger,
+    );
+    logger.debug(
+      `Service: Hints already used for monoalphabetic session ${sessionId}: ${currentSession.hintsUsed}.`,
+      { sessionId, hintsUsed: currentSession.hintsUsed },
+    );
     if (currentSession.hintsUsed >= validEnv.MAX_HINTS) {
       logger.error(
         `Service: Maximum number of hints reached for monoalphabetic session ${sessionId}.`,
@@ -116,8 +129,10 @@ export class MonoalphabeticService {
     logger.info(`Service: Validating letter mapping for monoalphabetic session ${sessionId}.`, {
       sessionId,
     });
-    const currentSession: GetSessionResponse =
-      await this.monoalphabeticRepository.getSessionById(sessionId, logger);
+    const currentSession: GetSessionResponse = await this.monoalphabeticRepository.getSessionById(
+      sessionId,
+      logger,
+    );
     const correctMapping: FullLetterMapping = currentSession.encryptionMapping;
     const validatedMapping: ValidatedLetterMapping = validateLetterMapping(
       userMapping,
@@ -145,8 +160,10 @@ export class MonoalphabeticService {
       `Service: Updating text difficulty options for monoalphabetic session ${sessionId}.`,
       { sessionId },
     );
-    const currentSession: GetSessionResponse =
-      await this.monoalphabeticRepository.getSessionById(sessionId, logger);
+    const currentSession: GetSessionResponse = await this.monoalphabeticRepository.getSessionById(
+      sessionId,
+      logger,
+    );
     const originalText: string = await this.monoalphabeticRepository.getTextById(
       currentSession.originalTextId,
       logger,
@@ -165,11 +182,13 @@ export class MonoalphabeticService {
     logger.info(`Service: Revealing original text for monoalphabetic session ${sessionId}.`, {
       sessionId,
     });
-    const currentSession: GetSessionResponse =
-      await this.monoalphabeticRepository.getSessionById(sessionId, logger);
+    const currentSession: GetSessionResponse = await this.monoalphabeticRepository.getSessionById(
+      sessionId,
+      logger,
+    );
     const revealedText: string = await this.monoalphabeticRepository.getTextById(
       currentSession.originalTextId,
-      logger
+      logger,
     );
     logger.info(
       `Service: Successfully revealed original text for monoalphabetic session ${sessionId}.`,

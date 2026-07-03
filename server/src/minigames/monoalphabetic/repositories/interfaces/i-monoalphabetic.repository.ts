@@ -8,10 +8,15 @@ export type GetSessionResponse = {
   originalTextId: number;
 };
 
+export type GetTextByOffsetResponse = {
+  id: number;
+  text: string;
+};
+
 export interface IMonoalphabeticRepository {
   getNumberOfTextsInDatabase(logger, tx?: PrismaClient): Promise<number>;
 
-  getTextByOffset(offset: number, logger, tx?: PrismaClient): Promise<string>;
+  getTextByOffset(offset: number, logger, tx?: PrismaClient): Promise<GetTextByOffsetResponse>;
 
   getTextById(textId: number, logger, tx?: PrismaClient): Promise<string>;
 

@@ -4,6 +4,7 @@ import { env as validEnv } from "../../../env.js";
 import type { FullLetterMapping } from "../dtos/logic.dto.js";
 import type {
   GetSessionResponse,
+  GetTextByOffsetResponse,
   IMonoalphabeticRepository,
 } from "./interfaces/i-monoalphabetic.repository.js";
 
@@ -25,7 +26,7 @@ export class MonoalphabeticRepository implements IMonoalphabeticRepository {
     }
   }
 
-  public async getTextByOffset(offset: number, logger, tx = this.prisma): Promise<string> {
+  public async getTextByOffset(offset: number, logger, tx = this.prisma): Promise<GetTextByOffsetResponse> {
     logger.info(`Repository: Fetching monoalphabetic text by offset ${offset}.`, { offset });
     try {
       const [randomTextRecord] = await tx.originalText.findMany({
@@ -42,7 +43,10 @@ export class MonoalphabeticRepository implements IMonoalphabeticRepository {
       logger.debug(`Repository: Fetched monoalphabetic text with ${offset} from database.`, {
         offset,
       });
-      return randomTextRecord.content;
+      return {
+        id: randomTextRecord.id,
+        text: randomTextRecord.content,
+      };
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         logger.error(
