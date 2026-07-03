@@ -59,6 +59,7 @@ services:
             FRONTEND_URL: http://frontend.docker.localhost
             MAX_HINTS: 3
             NODE_ENV: "development"
+            PINO_HTTP_REQUEST_LOGGING: "enabled"
             PINO_LOG_LEVEL: "trace"
             SESSION_DELETION_CRON_SCHEDULE: "0/30 * * * * *"
             SESSION_DURATION: 60000

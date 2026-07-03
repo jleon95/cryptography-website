@@ -16,8 +16,11 @@ const logger = pino({
   base: null,
 });
 
+const requestLoggingEnabled = validEnv.PINO_HTTP_REQUEST_LOGGING !== "disabled";
+
 const httpLogger = pinoHttp({
   level: validEnv.PINO_LOG_LEVEL || "info",
+  autoLogging: requestLoggingEnabled,
   formatters: {
     level: (label: string) => {
       return { level: label.toUpperCase() };
@@ -27,17 +30,19 @@ const httpLogger = pinoHttp({
     },
   },
   serializers: {
-    req: (req) => {
-      const allowedHeaders = {
-        host: req.headers.host,
-        'content-type': req.headers['content-type']
-      }
-      return {
-        method: req.method,
-        url: req.url,
-        headers: allowedHeaders,
-      };
-    }
+    req: requestLoggingEnabled
+      ? (req) => {
+          const allowedHeaders = {
+            host: req.headers.host,
+            "content-type": req.headers["content-type"],
+          };
+          return {
+            method: req.method,
+            url: req.url,
+            headers: allowedHeaders,
+          };
+        }
+      : () => undefined,
   },
   timestamp: pino.stdTimeFunctions.isoTime,
   base: null,
