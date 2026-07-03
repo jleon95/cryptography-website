@@ -2,6 +2,7 @@ import type { AddressInfo } from "node:net";
 import cors from "cors";
 import Debug from "debug";
 import express, { type NextFunction, type Request, type Response } from "express";
+import { httpLogger } from "./logger.js";
 import errorHandler from "./src/core/middlewares/error-handler.js";
 import { env as validEnv } from "./src/env.js";
 import monoalphabeticRoutes from "./src/routes/monoalphabetic.routes.js";
@@ -33,6 +34,10 @@ app.use((_req: Request, res: Response, next: NextFunction) => {
   res.setHeader("Access-Control-Allow-Credentials", "true");
   next();
 });
+
+// ===== HTTP Request Logging =====
+// Log incoming HTTP requests using dedicated Pino loggers inserted into the request object
+app.use(httpLogger);
 
 // ===== Request Body Parsing =====
 // Parse incoming JSON and URL-encoded request bodies
