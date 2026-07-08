@@ -15,7 +15,6 @@ model OriginalText {
 
 model MonoalphabeticSession {
   sessionId			String			@id
-  maxHints			Int
   hintsUsed			Int
   originalText		OriginalText	@relation(fields: [originalTextId], references: [id], onDelete: Cascade)
   originalTextId	Int
