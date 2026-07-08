@@ -1,7 +1,6 @@
 import { Prisma, type PrismaClient } from "@prisma/client";
 import type { BaseLogger } from "pino";
 import { AppError, ConflictError, NotFoundError } from "../../../core/errors/errors.js";
-import { env as validEnv } from "../../../env.js";
 import type { PrismaTx } from "../../../prisma/prisma-tx.js";
 import type { FullLetterMapping } from "../dtos/logic.dto.js";
 import type {
@@ -105,7 +104,6 @@ export class MonoalphabeticRepository implements IMonoalphabeticRepository {
           encryptionMapping: encryptionMapping,
           expirationDate: expirationDate,
           hintsUsed: 0,
-          maxHints: validEnv.MAX_HINTS,
           originalTextId: originalTextId,
           sessionId: sessionId,
         },
