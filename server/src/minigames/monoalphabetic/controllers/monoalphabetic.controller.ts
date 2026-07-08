@@ -1,4 +1,4 @@
-import { type as arkType, TraversalError } from "arktype";
+import { TraversalError } from "arktype";
 import type { NextFunction, Request, Response } from "express";
 import type { BaseLogger } from "pino";
 import { ValidationError } from "../../../core/errors/errors.js";
