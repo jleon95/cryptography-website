@@ -31,9 +31,6 @@ export interface NewTextRequest {
     keepSpaces: boolean,
     keepPunctuation: boolean
   },
-  sessionData: {
-    sessionId: string,
-  }
 }
 
 export interface UpdateTextResponse {

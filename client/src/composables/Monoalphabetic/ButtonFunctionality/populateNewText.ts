@@ -50,9 +50,6 @@ export async function populateNewText() {
 
   const options: NewTextRequest = {
     difficultyOptions: sessionStore.activeTextSettings,
-    sessionData: {
-      sessionId: sessionStore.sessionId
-    }
   };
   const response: NewTextResponse = await callAPI(Action.REQUEST_NEW_TEXT, options) as NewTextResponse;
 
