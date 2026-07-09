@@ -27,7 +27,7 @@ export class MonoalphabeticController {
     } catch (error) {
       if (error instanceof TraversalError) {
         logger.error("Controller: Invalid request data when creating new monoalphabetic session.");
-        next(
+        return next(
           new ValidationError(
             "Invalid request data when creating new monoalphabetic session.",
             "content",
@@ -56,7 +56,7 @@ export class MonoalphabeticController {
         logger.error(
           "Controller: Invalid request data when requesting hint in monoalphabetic session.",
         );
-        next(
+        return next(
           new ValidationError(
             "Controller: Invalid request data when requesting hint in monoalphabetic session.",
             "content",
@@ -87,7 +87,7 @@ export class MonoalphabeticController {
     } catch (error) {
       if (error instanceof TraversalError) {
         logger.error("Controller: Invalid request data when validating letter mapping.");
-        next(
+        return next(
           new ValidationError("Invalid request data when validating letter mapping.", "content"),
         );
       }
@@ -119,7 +119,7 @@ export class MonoalphabeticController {
         logger.error(
           "Controller: Invalid request data when updating monoalphabetic text difficulty settings.",
         );
-        next(
+        return next(
           new ValidationError(
             "Invalid request data when updating text difficulty options.",
             "content",
@@ -147,7 +147,7 @@ export class MonoalphabeticController {
     } catch (error) {
       if (error instanceof TraversalError) {
         logger.error("Controller: Invalid request data when revealing monoalphabetic text.");
-        next(
+        return next(
           new ValidationError(
             "Invalid request data when revealing monoalphabetic text.",
             "content",
